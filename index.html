@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beacon Games - Official Game Hub</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+
+    <!-- Overlay Latar Belakang Gambar -->
+    <div class="bg-overlay"></div>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <img src="Image/Beacon Games Logo.jpg" alt="Beacon Logo" class="brand-logo">
+            <span>BEACON GAMES</span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="#" class="nav-item active" data-page="store"><i class="fa-solid fa-store"></i> Toko</a></li>
+            <li><a href="#" class="nav-item" data-page="library"><i class="fa-solid fa-cubes"></i> Library</a></li>
+            <li><a href="#" class="nav-item" data-page="wishlist"><i class="fa-solid fa-bookmark"></i> Wishlist <span
+                        id="wishlist-count" class="badge">0</span></a></li>
+        </ul>
+        <div class="nav-right">
+            <!-- Voice Search Button -->
+            <button id="btn-voice-search" class="btn-voice" onclick="startVoiceSearch()" title="Cari Game dengan Suara">
+                <i class="fa-solid fa-microphone"></i>
+            </button>
+            <!-- Background Auto-Update Switch -->
+            <div class="auto-update-toggle" title="Fitur Sampingan: Otomatis memperbarui game tanpa membuka launcher">
+                <i class="fa-solid fa-rotate"></i>
+                <span>Auto-Update</span>
+                <label class="switch">
+                    <input type="checkbox" id="global-autoupdate">
+                    <span class="slider round"></span>
+                </label>
+            </div>
+            <!-- User Account Button -->
+            <div class="user-profile" id="user-btn">
+                <i class="fa-solid fa-circle-user"></i>
+                <span id="username-display">Masuk</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main class="container">
+
+        <!-- PAGE 1: STORE FRONT -->
+        <section id="page-store" class="page-section active">
+            <div class="hero-banner">
+                <div class="hero-content">
+                    <span class="tag">RILIS UNGGULAN</span>
+                    <h1 id="hero-title">Beacon Games Hub</h1>
+                    <p id="hero-desc">Saat ini belum ada game yang rilis di Beacon Games. Nantikan peluncuran game perdana kami!</p>
+                    <div class="hero-actions"></div>
+                </div>
+            </div>
+
+            <h2 class="section-title"><i class="fa-solid fa-fire"></i> Katalog Game Karya Kami</h2>
+            <div class="game-grid" id="catalog-grid"></div>
+
+            <h2 class="section-title" style="margin-top: 2.5rem;"><i class="fa-solid fa-clock"></i> Coming Soon</h2>
+            <div class="game-grid" id="coming-soon-grid"></div>
+        </section>
+
+        <!-- PAGE 2: GAME DETAIL PAGE -->
+        <section id="page-detail" class="page-section">
+            <button class="btn-back" onclick="navigateTo('store')"><i class="fa-solid fa-arrow-left"></i> Kembali ke
+                Toko</button>
+
+            <div class="detail-header">
+                <div>
+                    <div class="detail-badges-row">
+                        <span id="detail-genre" class="badge-genre">Genre</span>
+                        <span id="detail-release-badge" class="badge-release-status">Status Rilis</span>
+                    </div>
+                    <h1 id="detail-title">Judul Game</h1>
+                </div>
+            </div>
+
+            <!-- Metadata Bar: Developer, Publisher (untuk game developer lain), & Tanggal Rilis -->
+            <div class="detail-meta-strip" id="detail-meta-strip">
+                <div class="meta-item">
+                    <span class="meta-label"><i class="fa-solid fa-code"></i> Developer</span>
+                    <strong id="detail-developer">-</strong>
+                </div>
+                <div class="meta-item" id="detail-publisher-box">
+                    <span class="meta-label"><i class="fa-solid fa-building"></i> Publisher</span>
+                    <strong id="detail-publisher">-</strong>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label"><i class="fa-regular fa-calendar"></i> Tanggal Rilis</span>
+                    <strong id="detail-release-date">-</strong>
+                </div>
+            </div>
+
+            <!-- Media Viewer: Trailer & Screenshots -->
+            <div class="media-container">
+                <div class="main-media" id="media-viewer">
+                    <iframe id="detail-trailer" src="" frameborder="0" allowfullscreen></iframe>
+                    <img id="detail-screenshot-view" src="" alt="Screenshot Game" style="display: none;">
+                </div>
+                <div class="gallery-thumbs" id="media-thumbs"></div>
+            </div>
+
+            <div class="detail-grid">
+                <div class="detail-main">
+                    <h3><i class="fa-solid fa-align-left"></i> Tentang Game Ini</h3>
+                    <p id="detail-description">Deskripsi lengkap game akan muncul di sini...</p>
+
+                    <h3><i class="fa-solid fa-trophy"></i> Achievements (<span id="achievements-count">0</span>)</h3>
+                    <div class="achievements-list" id="detail-achievements"></div>
+
+                    <h3><i class="fa-solid fa-microchip"></i> Spesifikasi Sistem PC</h3>
+                    <div class="specs-table">
+                        <div><strong>OS:</strong> <span id="spec-os">Windows 10/11 (64-bit) / macOS Monterey</span>
+                        </div>
+                        <div><strong>Prosessor:</strong> <span id="spec-cpu">Intel Core i5-8400 / AMD Ryzen 5
+                                2600</span></div>
+                        <div><strong>Memori:</strong> <span id="spec-ram">8 GB RAM</span></div>
+                        <div><strong>Grafis:</strong> <span id="spec-gpu">NVIDIA GTX 1060 / AMD RX 580</span></div>
+                        <div><strong>Penyimpanan:</strong> <span id="spec-storage">15 GB Ruang Tersedia</span></div>
+                    </div>
+
+                    <div class="community-section">
+                        <h3><i class="fa-solid fa-comments"></i> Kolom Komentar & Laporan Bug</h3>
+                        <div class="comment-form">
+                            <select id="comment-type">
+                                <option value="Komentar">Komentar Umum</option>
+                                <option value="Bug">Laporan Bug 🐛</option>
+                            </select>
+                            <textarea id="comment-input"
+                                placeholder="Tuliskan ulasan atau laporkan kendala/bug yang ditemukan..."></textarea>
+                            <button class="btn btn-primary" onclick="submitComment()"><i
+                                    class="fa-solid fa-paper-plane"></i> Kirim</button>
+                        </div>
+                        <div class="comments-list" id="comments-container"></div>
+                    </div>
+                </div>
+
+                <div class="detail-sidebar">
+                    <div class="price-box">
+                        <div class="price-display" id="detail-price">Rp 0</div>
+                        <p class="detail-release-note" id="detail-release-note"></p>
+                        <div id="purchase-action-container"></div>
+                        <button class="btn btn-outline" id="btn-wishlist-detail" onclick="toggleWishlistCurrent()"><i
+                                class="fa-solid fa-bookmark"></i> Tambah ke Wishlist</button>
+                        <button class="btn btn-outline" id="btn-reminder-detail" onclick="setReminder()"><i
+                                class="fa-solid fa-bell"></i> Pengingat Rilis</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 3: USER LIBRARY -->
+        <section id="page-library" class="page-section">
+            <h2 class="section-title"><i class="fa-solid fa-cubes"></i> Library Game Saya</h2>
+            <div class="game-grid" id="library-grid"></div>
+        </section>
+
+        <!-- PAGE 4: WISHLIST -->
+        <section id="page-wishlist" class="page-section">
+            <h2 class="section-title"><i class="fa-solid fa-bookmark"></i> Wishlist & Pengingat Game</h2>
+            <div class="game-grid" id="wishlist-grid"></div>
+        </section>
+
+    </main>
+
+    <!-- MODAL: INTERACTIVE LOGIN & SIGN UP (BEACON GAMES ACCOUNT) -->
+    <div class="modal" id="modal-account">
+        <div class="modal-content glass-card auth-modal-card">
+            <span class="close-modal" onclick="closeModal('modal-account')">&times;</span>
+
+            <div class="auth-brand-header">
+                <img src="Image/Beacon Games Logo.jpg" alt="Beacon Games Logo" class="auth-brand-logo">
+                <div>
+                    <span class="auth-account-pill"><i class="fa-solid fa-shield-halved"></i> BEACON GAMES ACCOUNT</span>
+                    <p id="auth-context-hint" class="auth-context-hint">Saat ini kamu harus login ke Beacon Games Account untuk mengakses Library, Wishlist, dan fitur komunitas.</p>
+                </div>
+            </div>
+
+            <div class="auth-tabs">
+                <button type="button" class="auth-tab-btn active" id="tab-login-btn" onclick="switchAuthTab('login')">Masuk
+                    (Login)</button>
+                <button type="button" class="auth-tab-btn" id="tab-signup-btn" onclick="switchAuthTab('signup')">Daftar (Sign
+                    Up)</button>
+            </div>
+
+            <form id="form-login" class="auth-form active" onsubmit="handleLogin(event)">
+                <h2>Login ke Beacon Games Account</h2>
+                <div class="input-group">
+                    <label for="login-email">Email Akun</label>
+                    <div class="input-icon-wrap">
+                        <i class="fa-solid fa-envelope"></i>
+                        <input type="email" id="login-email" placeholder="nama@email.com" required>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="login-password">Kata Sandi (Password)</label>
+                    <div class="input-icon-wrap">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" id="login-password" placeholder="Masukkan password" required>
+                        <button type="button" class="btn-toggle-pass" onclick="togglePasswordVisibility('login-password', this)" title="Tampilkan / Sembunyikan Password">
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full margin-top-1">
+                    <i class="fa-solid fa-right-to-bracket"></i> Masuk ke Beacon Games Account
+                </button>
+            </form>
+
+            <form id="form-signup" class="auth-form" onsubmit="handleSignUp(event)">
+                <h2>Daftar Beacon Games Account</h2>
+                <div class="input-group">
+                    <label for="signup-username">Username</label>
+                    <div class="input-icon-wrap">
+                        <i class="fa-solid fa-user"></i>
+                        <input type="text" id="signup-username" placeholder="Masukkan username unik" required>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="signup-email">Email Akun</label>
+                    <div class="input-icon-wrap">
+                        <i class="fa-solid fa-envelope"></i>
+                        <input type="email" id="signup-email" placeholder="nama@email.com" required>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="signup-password">Kata Sandi (Password)</label>
+                    <div class="input-icon-wrap">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" id="signup-password" placeholder="Buat password aman (min. 6 karakter)" required>
+                        <button type="button" class="btn-toggle-pass" onclick="togglePasswordVisibility('signup-password', this)" title="Tampilkan / Sembunyikan Password">
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full margin-top-1">
+                    <i class="fa-solid fa-user-plus"></i> Buat Beacon Games Account
+                </button>
+            </form>
+
+            <div id="user-logged-view" style="display: none; text-align: center;">
+                <span class="auth-account-pill" style="margin: 0 auto 0.75rem;"><i class="fa-solid fa-circle-check"></i> TERHUBUNG KE BEACON GAMES ACCOUNT</span>
+                <h2>Profil Pengguna</h2>
+                <p style="margin: 0.75rem 0 1.25rem;">Halo, <strong id="logged-username-display"
+                        style="color:var(--accent-color);">User</strong>!</p>
+                <button type="button" class="btn btn-secondary btn-full" onclick="handleLogout()">Keluar (Logout)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: PAYMENT GATEWAY -->
+    <div class="modal" id="modal-payment">
+        <div class="modal-content glass-card">
+            <span class="close-modal" onclick="closeModal('modal-payment')">&times;</span>
+            <h2>Sistem Pembayaran Beacon</h2>
+            <p>Pilih metode pembayaran untuk menyelesaikan pembelian game:</p>
+            <div class="payment-methods">
+                <label class="payment-option"><input type="radio" name="payment" value="QRIS" checked> QRIS
+                    Instant</label>
+                <label class="payment-option"><input type="radio" name="payment" value="Transfer Bank"> Transfer Bank /
+                    VA</label>
+                <label class="payment-option"><input type="radio" name="payment" value="E-Wallet"> E-Wallet
+                    (Dana/OVO/GoPay)</label>
+            </div>
+            <div class="payment-summary">
+                Total: <strong id="pay-amount">Rp 0</strong>
+            </div>
+            <button class="btn btn-primary btn-full" onclick="processPayment()"><i
+                    class="fa-solid fa-shield-halved"></i> Bayar & Tambahkan ke Library</button>
+        </div>
+    </div>
+
+    <!-- AI ASSISTANT CHAT WIDGET -->
+    <div id="ai-chat-widget" class="ai-widget">
+        <div class="ai-header" onclick="toggleAIChat()">
+            <span><i class="fa-solid fa-robot"></i> Beacon AI Assistant</span>
+            <button class="ai-close-btn" onclick="toggleAIChat(); event.stopPropagation();">&times;</button>
+        </div>
+        <div class="ai-body" id="ai-chat-messages">
+            <div class="ai-msg bot">
+                Halo! Saya Beacon AI Assistant. Butuh bantuan panduan game, instruksi modding, atau tips walkthrough?
+                Tanyakan saja!
+            </div>
+        </div>
+        <div class="ai-footer">
+            <input type="text" id="ai-input" placeholder="Tanya AI tentang game..." onkeypress="handleAIPress(event)">
+            <button onclick="sendAIMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <button class="ai-toggle-btn" onclick="toggleAIChat()" title="Tanya AI Assistant">
+        <i class="fa-solid fa-robot"></i>
+    </button>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast">Notifikasi sistem</div>
+
+    <!-- Firebase SDK (Compat) -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+
+    <!-- Main Logic Script -->
+    <script src="script.js"></script>
+</body>
+
+</html>
+
