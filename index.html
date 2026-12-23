@@ -26,6 +26,7 @@
             <li><a href="#" class="nav-item" data-page="library"><i class="fa-solid fa-cubes"></i> Library</a></li>
             <li><a href="#" class="nav-item" data-page="wishlist"><i class="fa-solid fa-bookmark"></i> Wishlist <span
                         id="wishlist-count" class="badge">0</span></a></li>
+            <li><a href="#" class="nav-item" data-page="profile"><i class="fa-solid fa-user-gear"></i> Profil</a></li>
         </ul>
         <div class="nav-right">
             <!-- Voice Search Button -->
@@ -169,6 +170,86 @@
         <section id="page-wishlist" class="page-section">
             <h2 class="section-title"><i class="fa-solid fa-bookmark"></i> Wishlist & Pengingat Game</h2>
             <div class="game-grid" id="wishlist-grid"></div>
+        </section>
+
+        <!-- PAGE 5: USER PROFILE & ACCOUNT SETTINGS -->
+        <section id="page-profile" class="page-section">
+            <h2 class="section-title"><i class="fa-solid fa-user-gear"></i> Profil & Pengaturan Akun</h2>
+
+            <div id="profile-guest-notice" class="empty-catalog-alert" style="display: none;">
+                <i class="fa-solid fa-shield-halved"></i>
+                <h3>Kamu Belum Login ke Beacon Games Account</h3>
+                <p>Masuk terlebih dahulu untuk melihat ringkasan akun, mengelola pengingat rilis, dan menyinkronkan pengaturan ke cloud.</p>
+                <button type="button" class="btn btn-primary" onclick="openAuthModal('Masuk ke Beacon Games Account untuk membuka halaman profil.')">
+                    <i class="fa-solid fa-right-to-bracket"></i> Masuk / Daftar Akun
+                </button>
+            </div>
+
+            <div id="profile-content" style="display: none;">
+                <div class="profile-grid">
+                    <div class="profile-card glass-card">
+                        <div class="profile-header">
+                            <div class="profile-avatar"><i class="fa-solid fa-user-astronaut"></i></div>
+                            <div>
+                                <h3 id="profile-username">User</h3>
+                                <p id="profile-email" class="profile-subtext">-</p>
+                            </div>
+                        </div>
+
+                        <div class="profile-stats">
+                            <div class="stat-box">
+                                <strong id="stat-library">0</strong>
+                                <span>Library</span>
+                            </div>
+                            <div class="stat-box">
+                                <strong id="stat-wishlist">0</strong>
+                                <span>Wishlist</span>
+                            </div>
+                            <div class="stat-box">
+                                <strong id="stat-reminders">0</strong>
+                                <span>Pengingat</span>
+                            </div>
+                        </div>
+
+                        <div class="profile-actions">
+                            <button type="button" class="btn btn-secondary btn-full" onclick="handleLogout()">
+                                <i class="fa-solid fa-right-from-bracket"></i> Keluar (Logout)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="profile-card glass-card">
+                        <h3><i class="fa-solid fa-sliders"></i> Pengaturan Akun & Launcher</h3>
+
+                        <form id="form-profile-settings" onsubmit="handleSaveProfileSettings(event)" class="profile-form">
+                            <div class="input-group">
+                                <label for="profile-displayname-input">Username Tampilan</label>
+                                <input type="text" id="profile-displayname-input" maxlength="30" required>
+                            </div>
+
+                            <div class="setting-row">
+                                <div>
+                                    <strong>Background Auto-Update</strong>
+                                    <p class="profile-subtext">Periksa pembaruan game secara otomatis di latar belakang.</p>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="profile-autoupdate-toggle">
+                                    <span class="slider round"></span>
+                                </label>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-full">
+                                <i class="fa-solid fa-floppy-disk"></i> Simpan Pengaturan
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="profile-card glass-card" style="margin-top: 1.5rem;">
+                    <h3><i class="fa-solid fa-bell"></i> Daftar Pengingat Rilis Aktif</h3>
+                    <div id="profile-reminders-list" class="reminders-list"></div>
+                </div>
+            </div>
         </section>
 
     </main>
@@ -315,4 +396,3 @@
 </body>
 
 </html>
-

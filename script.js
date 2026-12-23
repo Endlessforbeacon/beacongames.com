@@ -49,6 +49,7 @@ function formatReleaseDate(releaseDate) {
 // --- APP STATE MANAGEMENT ---
 let state = {
     currentUser: null,
+    userEmail: null,
     currentUid: null,
     ownedGames: JSON.parse(localStorage.getItem('beacon_library')) || [],
     wishlist: JSON.parse(localStorage.getItem('beacon_wishlist')) || [],
@@ -69,13 +70,18 @@ document.addEventListener("DOMContentLoaded", () => {
     auth.onAuthStateChanged(async (user) => {
         if (user) {
             state.currentUser = user.displayName || user.email.split('@')[0];
+            state.userEmail = user.email || null;
             state.currentUid = user.uid;
             updateUserDisplay();
             await syncUserDataFromFirebase(user.uid);
         } else {
             state.currentUser = null;
+            state.userEmail = null;
             state.currentUid = null;
             updateUserDisplay();
+            if (document.getElementById("page-profile")?.classList.contains("active")) {
+                renderProfilePage();
+            }
         }
     });
 });
@@ -112,6 +118,7 @@ async function syncUserDataFromFirebase(uid) {
         const activePage = document.querySelector(".page-section.active")?.id;
         if (activePage === "page-library") renderLibrary();
         if (activePage === "page-wishlist") renderWishlistPage();
+        if (activePage === "page-profile") renderProfilePage();
         if (activePage === "page-detail" && state.selectedGameId) {
             const currentGame = GAMES_DATA.find(g => g.id === state.selectedGameId);
             if (currentGame) {
@@ -169,6 +176,8 @@ function initUI() {
     autoUpdateCheckbox.checked = state.autoUpdate;
     autoUpdateCheckbox.addEventListener("change", (e) => {
         state.autoUpdate = e.target.checked;
+        const profileToggle = document.getElementById("profile-autoupdate-toggle");
+        if (profileToggle) profileToggle.checked = state.autoUpdate;
         saveUserDataToFirebase();
         showToast(state.autoUpdate ? "Auto-Update Game Aktif" : "Auto-Update Dinonaktifkan");
     });
@@ -188,7 +197,13 @@ function setupNavigation() {
         });
     });
 
-    document.getElementById("user-btn").addEventListener("click", () => openAuthModal());
+    document.getElementById("user-btn").addEventListener("click", () => {
+        if (state.currentUser) {
+            navigateTo("profile");
+        } else {
+            openAuthModal();
+        }
+    });
 }
 
 function navigateTo(pageName) {
@@ -208,6 +223,104 @@ function navigateTo(pageName) {
 
     if (pageName === 'library') renderLibrary();
     if (pageName === 'wishlist') renderWishlistPage();
+    if (pageName === 'profile') renderProfilePage();
+}
+
+// --- HALAMAN PROFIL & PENGATURAN AKUN ---
+function renderProfilePage() {
+    const guestNotice = document.getElementById("profile-guest-notice");
+    const content = document.getElementById("profile-content");
+    if (!guestNotice || !content) return;
+
+    if (!state.currentUser || !state.currentUid) {
+        guestNotice.style.display = "flex";
+        content.style.display = "none";
+        return;
+    }
+
+    guestNotice.style.display = "none";
+    content.style.display = "block";
+
+    document.getElementById("profile-username").innerText = state.currentUser;
+    document.getElementById("profile-email").innerText = state.userEmail || "Akun Beacon Games";
+    document.getElementById("profile-displayname-input").value = state.currentUser;
+    document.getElementById("profile-autoupdate-toggle").checked = Boolean(state.autoUpdate);
+
+    document.getElementById("stat-library").innerText = state.ownedGames.length;
+    document.getElementById("stat-wishlist").innerText = state.wishlist.length;
+    document.getElementById("stat-reminders").innerText = state.reminders.length;
+
+    renderProfileReminders();
+}
+
+function renderProfileReminders() {
+    const container = document.getElementById("profile-reminders-list");
+    if (!container) return;
+
+    if (!Array.isArray(state.reminders) || state.reminders.length === 0) {
+        container.innerHTML = "<p style='color:var(--text-muted)'>Belum ada pengingat rilis yang diaktifkan.</p>";
+        return;
+    }
+
+    container.innerHTML = state.reminders.map(gameId => {
+        const game = GAMES_DATA.find(g => g.id === gameId);
+        const title = game ? game.title : `Game (${gameId})`;
+        const dateLabel = game && isGameComingSoon(game)
+            ? `Rilis: ${formatReleaseDate(game.releaseDate)}`
+            : "Status: Terdaftar di Pengingat";
+
+        return `
+            <div class="reminder-item">
+                <div>
+                    <strong>${title}</strong>
+                    <div class="profile-subtext">${dateLabel}</div>
+                </div>
+                <button type="button" class="btn btn-outline" onclick="removeReminder('${gameId}')">
+                    <i class="fa-solid fa-bell-slash"></i> Batalkan
+                </button>
+            </div>
+        `;
+    }).join("");
+}
+
+async function removeReminder(gameId) {
+    state.reminders = state.reminders.filter(id => id !== gameId);
+    await saveUserDataToFirebase();
+    renderProfileReminders();
+    const statEl = document.getElementById("stat-reminders");
+    if (statEl) statEl.innerText = state.reminders.length;
+    showToast("Pengingat rilis dibatalkan.");
+}
+
+async function handleSaveProfileSettings(e) {
+    e.preventDefault();
+    if (!auth.currentUser) {
+        return openAuthModal("Login terlebih dahulu untuk menyimpan pengaturan profil.");
+    }
+
+    const inputEl = document.getElementById("profile-displayname-input");
+    const toggleEl = document.getElementById("profile-autoupdate-toggle");
+    const newUsername = inputEl ? inputEl.value.trim() : "";
+
+    if (newUsername.length < 2) {
+        return showToast("Username minimal 2 karakter.");
+    }
+
+    try {
+        await auth.currentUser.updateProfile({ displayName: newUsername });
+        state.currentUser = newUsername;
+        state.autoUpdate = Boolean(toggleEl?.checked);
+
+        const globalToggle = document.getElementById("global-autoupdate");
+        if (globalToggle) globalToggle.checked = state.autoUpdate;
+
+        updateUserDisplay();
+        await saveUserDataToFirebase();
+        renderProfilePage();
+        showToast("Pengaturan profil berhasil disimpan!");
+    } catch (err) {
+        showToast("Gagal memperbarui profil.");
+    }
 }
 
 // --- LOGIKA BEACON GAMES ACCOUNT (SMART LOGIN & SIGN UP) ---
@@ -296,6 +409,7 @@ async function handleSignUp(e) {
         await userCredential.user.updateProfile({ displayName: username });
 
         state.currentUser = username;
+        state.userEmail = email;
         state.currentUid = userCredential.user.uid;
         updateUserDisplay();
         await saveUserDataToFirebase();
